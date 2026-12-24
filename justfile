@@ -35,6 +35,7 @@ test:
     bash tests/render.sh
     bash tests/backup.sh
     bash tests/packages.sh
+    bash tests/nvim-secrets.sh
 
 # Full setup in a clean Ubuntu container (needs Docker, slow)
 test-container:

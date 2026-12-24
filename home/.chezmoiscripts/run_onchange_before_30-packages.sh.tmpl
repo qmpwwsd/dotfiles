@@ -23,5 +23,10 @@ if brew list --formula tldr >/dev/null 2>&1; then brew unlink tldr; fi
 
 brew bundle install --no-upgrade --file="$packages/Brewfile.core"
 {{ if .desktop -}}
-brew bundle install --no-upgrade --file="$packages/Brewfile.desktop"
+# An app that fails (macOS may refuse to let the terminal change one that is
+# already there) must not stop the steps after this one.
+if ! brew bundle install --no-upgrade --file="$packages/Brewfile.desktop"; then
+  echo "Some desktop apps could not be installed: see the messages above. Setup continues." >&2
+  echo "To try them again: brew bundle install --no-upgrade --file='$packages/Brewfile.desktop'" >&2
+fi
 {{ end -}}

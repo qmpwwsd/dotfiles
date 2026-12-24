@@ -36,11 +36,11 @@ return {
       gitcommit = true,
       help = false,
       ["."] = false,
-      -- never send secrets
-      sh = function()
-        return not vim.fs.basename(vim.api.nvim_buf_get_name(0)):match("^%.env")
-      end,
     },
+    -- Never send secrets, whatever type Neovim gives the file
+    should_attach = function(buf, name)
+      return vim.bo[buf].buflisted and vim.bo[buf].buftype == "" and not require("config.secrets").is_secret(name)
+    end,
   },
   config = function(_, opts)
     require("copilot").setup(opts)

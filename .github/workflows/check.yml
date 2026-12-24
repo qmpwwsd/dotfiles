@@ -16,12 +16,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: brew install chezmoi fish gitleaks shellcheck
+      - run: brew install chezmoi fish gitleaks neovim shellcheck
       - run: shellcheck tests/*.sh
       - run: gitleaks git --no-banner --redact
       - run: bash tests/render.sh
       - run: bash tests/backup.sh
       - run: bash tests/packages.sh
+      - run: bash tests/nvim-secrets.sh
   container:
     runs-on: ubuntu-latest
     timeout-minutes: 60

@@ -37,3 +37,14 @@ autocmd("BufReadPost", {
     end
   end,
 })
+
+autocmd({ "BufReadPre", "BufNewFile", "BufFilePost", "BufWritePre" }, {
+  group = group,
+  desc = "No undo history or swap file for secrets",
+  callback = function(args)
+    if require("config.secrets").is_secret(vim.api.nvim_buf_get_name(args.buf)) then
+      vim.bo[args.buf].undofile = false
+      vim.bo[args.buf].swapfile = false
+    end
+  end,
+})
