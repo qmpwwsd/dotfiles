@@ -57,6 +57,11 @@ if command -v fish >/dev/null; then
   while IFS= read -r f; do
     check "parses: ${f#"$home/"}" fish -n "$f"
   done < <(find "$home/.config/fish" -name '*.fish' -type f)
+  # Tab completion calls fish's own commands, so an alias must not replace one
+  no_builtin_alias() {
+    ! grep -E "^alias ($(fish --no-config -c 'builtin -n' | grep -E '^[a-z_]+$' | paste -sd'|' -)) " "$home/.config/fish/config.fish"
+  }
+  check "no fish alias replaces a built-in command" no_builtin_alias
   sed "s#$brew_dir#/nonexistent#g" "$home/.config/fish/config.fish" >"$tmp/config.fish"
   check "fish starts without the tools" quiet \
     env -i HOME="$tmp/empty" TERM=xterm-256color PATH="$bare" "$(command -v fish)" --no-config -i -c "source '$tmp/config.fish'"
