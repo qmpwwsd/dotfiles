@@ -5,6 +5,9 @@
 {{- if eq .chezmoi.os "darwin" -}}
 {{-   $brew = ternary "/opt/homebrew" "/usr/local" (eq .chezmoi.arch "arm64") -}}
 {{- end -}}
+# Where this repo is, so chezmoi keeps using this copy
+sourceDir = {{ .chezmoi.workingTree | quote }}
+
 [data]
 name = {{ $name | quote }}
 email = {{ $email | quote }}

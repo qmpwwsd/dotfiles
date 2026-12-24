@@ -6,7 +6,7 @@ For NixOS and Macs with Nix, see [nixos](https://github.com/qmpwwsd/nixos).
 ## Set up a machine
 
 ```sh
-sh -c "$(curl -fsLS https://get.chezmoi.io)" -- init --apply qmpwwsd
+sh -c "$(curl -fsLS https://get.chezmoi.io)" -- init --apply --source ~/dotfiles qmpwwsd
 ```
 
 It asks for your Git name, your email and whether to install desktop apps, and for your password when the
@@ -27,7 +27,7 @@ Setup never uninstalls anything.
 
 ## Everyday use
 
-The repo is in `~/.local/share/chezmoi`. Run these there:
+The repo is in `~/dotfiles`. Run these there:
 
 | Command | What it does |
 |---|---|
