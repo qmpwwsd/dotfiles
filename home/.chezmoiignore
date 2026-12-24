@@ -1,0 +1,5 @@
+{{ if eq .chezmoi.os "darwin" -}}
+.config/lazygit
+{{- else -}}
+Library
+{{- end }}

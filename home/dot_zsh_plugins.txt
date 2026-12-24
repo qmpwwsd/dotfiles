@@ -1,0 +1,5 @@
+zsh-users/zsh-completions kind:fpath path:src
+Aloxaf/fzf-tab
+wfxr/forgit
+zsh-users/zsh-autosuggestions
+zsh-users/zsh-syntax-highlighting

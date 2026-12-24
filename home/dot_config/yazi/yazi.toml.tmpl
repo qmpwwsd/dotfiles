@@ -1,0 +1,77 @@
+{{- $open := ternary "open" "xdg-open" (eq .chezmoi.os "darwin") -}}
+
+[mgr]
+ratio = [2, 3, 6]
+sort_by = "alphabetical"
+sort_sensitive = false
+sort_dir_first = true
+linemode = "mtime"
+show_hidden = false
+show_symlink = true
+scrolloff = 5
+
+[preview]
+tab_size = 2
+max_width = 1200
+max_height = 1800
+image_quality = 80
+
+[opener]
+edit = [
+  { run = "nvim %s", desc = "nvim", block = true },
+]
+open = [
+  { run = "{{ $open }} %s", desc = "Open", orphan = true },
+]
+image = [
+  { run = "{{ $open }} %s", desc = "Preview", orphan = true },
+]
+play = [
+  { run = "{{ $open }} %s", desc = "Play", orphan = true },
+  { run = "mediainfo %s1; echo \"Press enter to exit\"; read _", desc = "Media info", block = true },
+]
+document = [
+  { run = "{{ $open }} %s", desc = "Open", orphan = true },
+]
+extract = [
+  { run = "ouch decompress -y %s", desc = "Extract here" },
+]
+reveal = [
+{{- if eq .chezmoi.os "darwin" }}
+  { run = "open -R %s1", desc = "Show in Finder", orphan = true },
+{{- else }}
+  { run = '''xdg-open "$(dirname %s1)"''', desc = "Show in folder", orphan = true },
+{{- end }}
+  { run = "exiftool %s1; echo \"Press enter to exit\"; read _", desc = "Show EXIF", block = true },
+]
+
+[open]
+rules = [
+  { url = "*/", use = ["edit", "open", "reveal"] },
+  { mime = "text/*", use = ["edit", "reveal"] },
+  { mime = "application/{json,javascript,x-ndjson,toml,yaml,xml}", use = ["edit", "reveal"] },
+  { mime = "inode/empty", use = ["edit", "reveal"] },
+  { mime = "image/*", use = ["image", "open", "reveal"] },
+  { mime = "{audio,video}/*", use = ["play", "reveal"] },
+  { mime = "application/pdf", use = ["document", "reveal"] },
+  { mime = "application/{msword,ms-*,vnd.openxmlformats-officedocument.*,vnd.oasis.opendocument.*}", use = ["document", "reveal"] },
+  { mime = "application/{zip,gzip,x-tar,x-bzip*,x-7z-compressed,x-rar,xz,zstd,java-archive}", use = ["extract", "reveal"] },
+  { url = "*", use = ["open", "reveal"] },
+]
+
+[plugin]
+prepend_fetchers = [
+  { url = "*", run = "git", group = "git" },
+  { url = "*/", run = "git", group = "git" },
+]
+prepend_previewers = [
+  { url = "*.md", run = 'piper -- CLICOLOR_FORCE=1 glow -w=$w -s=dark "$1"' },
+  { url = "*.csv", run = 'piper -- mlr --icsv --opprint --barred cat "$1"' },
+  { mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}", run = "ouch" },
+  { mime = "application/{msword,ms-*,openxmlformats-officedocument.*,oasis.opendocument.*}", run = "office" },
+  { mime = "{audio,video,image}/*", run = "mediainfo" },
+]
+prepend_preloaders = [
+  { mime = "application/{msword,ms-*,openxmlformats-officedocument.*,oasis.opendocument.*}", run = "office" },
+  { mime = "{audio,video,image}/*", run = "mediainfo" },
+]

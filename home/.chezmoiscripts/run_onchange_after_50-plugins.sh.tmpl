@@ -1,0 +1,15 @@
+#!/bin/bash
+# Plugins for fish, tmux, Yazi, bat and Neovim. Runs again when a list changes:
+# fish {{ include "dot_config/fish/fish_plugins" | sha256sum }}
+# tmux {{ include "dot_config/tmux/tmux.conf.tmpl" | sha256sum }}
+# yazi {{ include "dot_config/yazi/package.toml" | sha256sum }}
+# nvim {{ include "dot_config/nvim/lazy-lock.json" | sha256sum }}
+set -euo pipefail
+eval "$({{ .brew }}/bin/brew shellenv bash)"
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+
+fish -c 'fisher update'
+"$HOME/.config/tmux/plugins/tpm/bin/install_plugins"
+ya pkg install
+bat cache --build >/dev/null
+nvim --headless '+Lazy! restore' +qa

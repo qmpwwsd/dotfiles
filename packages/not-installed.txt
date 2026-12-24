@@ -1,0 +1,5 @@
+# Homebrew tools that may be on a machine but are left out on purpose.
+asdf          replaced by mise
+oh-my-posh    replaced by Starship
+python@3.12   uv manages Python
+tldr          left Homebrew; tealdeer replaces it

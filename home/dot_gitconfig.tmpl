@@ -1,0 +1,27 @@
+[user]
+	name = {{ .name }}
+	email = {{ .email }}
+[init]
+	defaultBranch = master
+[credential "https://github.com"]
+	helper = 
+	helper = !{{ .brew }}/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !{{ .brew }}/bin/gh auth git-credential
+[core]
+	editor = nvim
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[merge]
+	conflictStyle = zdiff3
+[diff]
+	colorMoved = default
+[delta]
+	navigate = true
+	line-numbers = true
+	hyperlinks = true
+	syntax-theme = tokyonight_night
+	file-style = "bold #7dcfff"
+	hunk-header-style = file line-number syntax

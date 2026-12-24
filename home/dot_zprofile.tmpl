@@ -1,0 +1,10 @@
+# Login shells. Interactive settings are in .zshrc.
+{{ if eq .chezmoi.os "linux" -}}
+path=({{ .brew }}/bin {{ .brew }}/sbin $path)
+{{ end -}}
+export PATH="$PATH:$HOME/.docker/bin"
+
+# Language versions for login shells without a prompt (.zshrc handles the rest)
+if [[ ! -o interactive && -x {{ .brew }}/bin/mise ]]; then
+  eval "$({{ .brew }}/bin/mise activate zsh --shims)"
+fi

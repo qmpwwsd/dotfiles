@@ -1,0 +1,12 @@
+#!/bin/sh
+{{ if eq .chezmoi.os "darwin" -}}
+# lldb-dap from Xcode, for Neovim
+exec xcrun lldb-dap "$@"
+{{ else -}}
+# lldb-dap from the system's lldb package, for Neovim (Rust, C and C++)
+for bin in /usr/bin/lldb-dap /usr/bin/lldb-dap-[0-9]*; do
+  [ -x "$bin" ] && exec "$bin" "$@"
+done
+echo "lldb-dap is not installed: install your system's lldb package" >&2
+exit 127
+{{ end -}}

@@ -1,0 +1,30 @@
+#!/bin/bash
+# Copy the settings that setup is about to replace to ~/.config-backup/<date-time>.
+# chezmoi replaces a file it has never written without asking, so this runs first.
+set -euo pipefail
+src={{ .chezmoi.sourceDir | quote }}
+dest={{ .chezmoi.destDir | quote }}
+backup="$dest/.config-backup/$(date +%Y-%m-%d-%H%M%S)"
+
+save() { # save <path relative to the home folder>
+  [ -e "$dest/$1" ] || return 0
+  mkdir -p "$(dirname "$backup/$1")"
+  cp -Rp "$dest/$1" "$backup/$1"
+}
+
+for f in "$src"/dot_*; do
+  [ -f "$f" ] || continue
+  name=$(basename "$f" .tmpl)
+  save ".${name#dot_}"
+done
+for f in "$src"/dot_config/*; do
+  name=$(basename "$f")
+  save ".config/${name#private_}"
+done
+for f in "$src"/private_dot_local/bin/executable_*; do
+  name=$(basename "$f" .tmpl)
+  save ".local/bin/${name#executable_}"
+done
+save "Library/Application Support/lazygit/config.yml"
+
+if [ -d "$backup" ]; then echo "Your existing settings are saved in $backup"; fi

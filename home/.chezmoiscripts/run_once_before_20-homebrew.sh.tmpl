@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+if [ ! -x {{ .brew }}/bin/brew ]; then
+  installer=$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)
+  if [ -t 0 ]; then /bin/bash -c "$installer"; else NONINTERACTIVE=1 /bin/bash -c "$installer"; fi
+fi

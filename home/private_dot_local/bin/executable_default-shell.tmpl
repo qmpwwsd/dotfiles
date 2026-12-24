@@ -1,0 +1,15 @@
+#!/bin/sh
+# default-shell [fish|zsh]: show or permanently change the login shell.
+# New terminals use it. For the current terminal only: to-fish / to-zsh.
+case "${1:-}" in
+  "") {{ if eq .chezmoi.os "darwin" }}dscl . -read "/Users/$(id -un)" UserShell | awk '{print $2}'{{ else }}getent passwd "$(id -un)" | cut -d: -f7{{ end }}; exit 0 ;;
+  fish) new={{ .brew }}/bin/fish ;;
+  zsh) new=/bin/zsh ;;
+  *) echo "usage: default-shell [fish|zsh]" >&2; exit 2 ;;
+esac
+[ -x "$new" ] || { echo "$new is not installed" >&2; exit 1; }
+if ! grep -qx "$new" /etc/shells; then
+  echo "Adding $new to /etc/shells (asks for your password once)"
+  echo "$new" | sudo tee -a /etc/shells >/dev/null || exit 1
+fi
+chsh -s "$new" && echo "Default shell is now $1. Open a new terminal to use it."

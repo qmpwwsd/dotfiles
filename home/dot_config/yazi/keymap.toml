@@ -1,0 +1,32 @@
+# From qmpwwsd/nixos shared/yazi/keymap.nix (Linux-only keys left out).
+
+[mgr]
+prepend_keymap = [
+  { on = ["<Up>"], run = "arrow prev", desc = "Previous file (wraps)" },
+  { on = ["<Down>"], run = "arrow next", desc = "Next file (wraps)" },
+  { on = ["<Enter>"], run = "plugin smart-enter", desc = "Enter directory or open file" },
+  { on = ["f"], run = "plugin jump-to-char", desc = "Jump to char" },
+  { on = ["F"], run = "plugin smart-filter", desc = "Filter as you type" },
+  { on = ["b"], run = "plugin bookmarks save", desc = "Save bookmark" },
+  { on = ["'"], run = "plugin bookmarks jump", desc = "Jump to bookmark" },
+  { on = ["B", "d"], run = "plugin bookmarks delete", desc = "Delete bookmark" },
+  { on = ["B", "D"], run = "plugin bookmarks delete_all", desc = "Delete all bookmarks" },
+  { on = ["m", "m"], run = "plugin toggle-pane max-preview", desc = "Maximize preview" },
+  { on = ["m", "h"], run = "plugin toggle-pane min-preview", desc = "Hide preview" },
+  { on = ["p"], run = "plugin smart-paste", desc = "Paste into hovered dir or cwd" },
+  { on = ["P"], run = "paste --force", desc = "Paste, overwriting" },
+  { on = ["c", "m"], run = "plugin chmod", desc = "chmod selected" },
+  { on = ["c", "a"], run = "plugin compress", desc = "Compress selected into an archive" },
+  { on = ["C"], run = "plugin ouch", desc = "Compress with ouch (pick format)" },
+  { on = ["<C-d>"], run = "plugin diff", desc = "Diff selected with hovered" },
+  { on = ["S", "p"], run = "plugin sudo -- paste", desc = "sudo paste" },
+  { on = ["S", "r"], run = "plugin sudo -- rename", desc = "sudo rename" },
+  { on = ["S", "d"], run = "plugin sudo -- remove", desc = "sudo delete" },
+  { on = ["g", "i"], run = "plugin lazygit", desc = "lazygit" },
+  { on = ["<C-s>"], run = "shell \"$SHELL\" --block", desc = "Shell here" },
+]
+
+[input]
+prepend_keymap = [
+  { on = ["<Esc>"], run = "close", desc = "Cancel input" },
+]

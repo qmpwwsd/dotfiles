@@ -1,0 +1,105 @@
+# zsh. Switch: to-fish (this terminal),
+# default-shell fish (permanent).
+
+# Environment
+export LANG=en_US.UTF-8
+export EDITOR=nvim VISUAL=nvim
+export BAT_THEME=tokyonight_night
+export AE_DEPLOYMENT_ENV=debug
+export BUN_INSTALL="$HOME/.bun"
+export STARSHIP_CONFIG="$HOME/.config/starship.toml"
+
+# PATH: no duplicates, only folders that exist
+typeset -U path fpath
+path=($path $HOME/.docker/bin(N) $HOME/.bun/bin(N) $HOME/.flutter/bin(N) {{ .brew }}/opt/libpq/bin(N))
+# Keep anything Claude Code puts first (its rm guard) in front
+[[ -n $CLAUDECODE ]] && path=($path $HOME/.local/bin $HOME/.cargo/bin {{ .brew }}/bin) \
+                     || path=($HOME/.local/bin $HOME/.cargo/bin {{ .brew }}/bin {{ .brew }}/sbin $path)
+
+# Completions
+# The following lines have been added by Docker Desktop to enable Docker CLI completions.
+fpath=($HOME/.docker/completions ~/.zsh/completions {{ .brew }}/share/zsh/site-functions $fpath)
+autoload -Uz compinit
+compinit
+# End of Docker CLI completions
+
+bindkey -v # vi mode, set before the plugins bind their keys
+
+# fzf: Ctrl+T files, Alt+C folders (Ctrl+R belongs to atuin)
+export FZF_DEFAULT_COMMAND='fd --hidden --strip-cwd-prefix --exclude .git'
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_CTRL_T_OPTS="--preview 'if [ -d {} ]; then eza --tree --color=always {} | head -200; else bat -n --color=always --line-range :500 {}; fi'"
+export FZF_ALT_C_COMMAND="$FZF_DEFAULT_COMMAND --type=d"
+export FZF_ALT_C_OPTS="--preview 'eza --tree --color=always {} | head -200'"
+export FZF_CTRL_R_COMMAND=''
+export FZF_DEFAULT_OPTS='--highlight-line --info=inline-right --ansi --layout=reverse --border=none --color=bg+:#283457,bg:#16161e,border:#27a1b9,fg:#c0caf5,gutter:#16161e,header:#ff9e64,hl+:#2ac3de,hl:#2ac3de,info:#545c7e,marker:#ff007c,pointer:#ff007c,prompt:#2ac3de,query:#c0caf5:regular,scrollbar:#27a1b9,separator:#ff9e64,spinner:#ff007c'
+(( $+commands[fzf] )) && source <(fzf --zsh)
+
+# Plugins: ~/.zsh_plugins.txt (antidote)
+if [[ -r {{ .brew }}/opt/antidote/share/antidote/antidote.zsh ]]; then
+  source {{ .brew }}/opt/antidote/share/antidote/antidote.zsh
+  antidote load
+fi
+(( $+widgets[fzf-tab-complete] )) && bindkey -M viins '^I' fzf-tab-complete # fzf takes Tab; give it back to fzf-tab
+
+# Completion menu
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*' menu no
+zstyle ':fzf-tab:*' use-fzf-default-opts yes
+zstyle ':fzf-tab:*' switch-group '<' '>'
+[[ -n $TMUX ]] && zstyle ':fzf-tab:*' fzf-command ftb-tmux-popup
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza --tree --color=always $realpath | head -200'
+zstyle ':fzf-tab:complete:(nvim|v|bat|cat):*' fzf-preview 'bat -n --color=always --line-range :200 $realpath'
+
+# Edit the command line in $EDITOR: Esc then v
+autoload -Uz edit-command-line && zle -N edit-command-line
+bindkey -M vicmd v edit-command-line
+
+# History
+HISTFILE=~/.zsh_history HISTSIZE=10000 SAVEHIST=10000
+setopt share_history hist_ignore_space hist_ignore_all_dups hist_save_no_dups hist_find_no_dups hist_expire_dups_first
+
+# Tools
+(( $+commands[starship] )) && eval "$(starship init zsh)"
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+(( $+commands[atuin] )) && eval "$(atuin init zsh)"
+(( $+commands[navi] )) && eval "$(navi widget zsh)" # Ctrl+G
+(( $+commands[pay-respects] )) && eval "$(pay-respects zsh --alias f --nocnf)"
+(( $+commands[direnv] )) && eval "$(direnv hook zsh)"
+
+# Aliases
+alias ls='eza --icons=always --git --group-directories-first'
+alias ll='ls -l' la='ls -a' lla='ls -la' lt='ls --tree'
+alias v=nvim y=yazi gst=lazygit lzd=lazydocker p=posting d=ddgr jl=jless tl=tldr top=btop ff=fastfetch
+alias visudo='sudo -E visudo'
+alias c=clear q=exit reload='exec zsh'
+alias x='ouch decompress' pack='ouch compress'
+alias ports='lsof -iTCP -sTCP:LISTEN -n -P'
+alias path='print -l $path'
+alias cn='nvim ~/.config/nvim' cz='nvim ~/.zshrc'
+alias ..='cd ..' ...='cd ../..' ....='cd ../../..'
+alias to-fish='SHELL={{ .brew }}/bin/fish exec {{ .brew }}/bin/fish -l'
+# rm, cp, mv, mkdir and cat keep their normal behaviour here on purpose:
+# Claude Code runs its commands through zsh and copies these aliases.
+
+# Git
+alias g=git gs='git status -sb' gaa='git add --all' gc='git commit' gcm='git commit -m'
+alias gca='git commit --amend' gsw='git switch' gb='git branch' gds='git diff --staged'
+alias gl='git pull' gp='git push' glog='git log --oneline --graph --decorate -20'
+
+# yy: open yazi and cd to its last folder on exit
+yy() {
+  local tmp cwd
+  tmp=$(mktemp -t yazi-cwd.XXXXXX)
+  command yazi "$@" --cwd-file="$tmp"
+  cwd=$(<"$tmp")
+  [[ -n $cwd && $cwd != $PWD && -d $cwd ]] && builtin cd -- "$cwd"
+  command rm -f -- "$tmp"
+}
+
+# Language versions: mise shims pick each project's version on every call. Not
+# `mise activate`: Claude Code copies PATH once, which would freeze one version.
+path=($HOME/.local/share/mise/shims ${path:#$HOME/.local/share/mise/shims})
+
+if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi

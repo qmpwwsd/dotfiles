@@ -1,0 +1,11 @@
+# Versions used outside projects. Projects override them with .nvmrc,
+# .tool-versions or mise.toml.
+[tools]
+node = "25.8.1"
+go = "1.26.1"
+pnpm = "10.32.1"
+"npm:@olrtg/emmet-language-server" = "2.8.1"
+"npm:@github/copilot-language-server" = "1.583.0"
+
+[settings]
+idiomatic_version_file_enable_tools = ["node", "python", "ruby"]

@@ -1,0 +1,3 @@
+#!/bin/sh
+# JavaScript debug adapter for Neovim (vscode-js-debug v1.151.0)
+exec node "$HOME/.local/share/nvim-tools/js-debug/src/dapDebugServer.js" "$@"

@@ -1,0 +1,12 @@
+{{- $name := promptStringOnce . "name" "Git name" -}}
+{{- $email := promptStringOnce . "email" "Git email" -}}
+{{- $desktop := promptBoolOnce . "desktop" "Install desktop apps too" false -}}
+{{- $brew := "/home/linuxbrew/.linuxbrew" -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $brew = ternary "/opt/homebrew" "/usr/local" (eq .chezmoi.arch "arm64") -}}
+{{- end -}}
+[data]
+name = {{ $name | quote }}
+email = {{ $email | quote }}
+desktop = {{ $desktop }}
+brew = {{ $brew | quote }}

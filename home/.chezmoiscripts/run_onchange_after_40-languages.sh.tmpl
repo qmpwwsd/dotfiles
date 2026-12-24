@@ -1,0 +1,10 @@
+#!/bin/bash
+# Node, Go, pnpm and Rust. Runs again when the versions change:
+# {{ include "dot_config/mise/config.toml" | sha256sum }}
+set -euo pipefail
+eval "$({{ .brew }}/bin/brew shellenv bash)"
+mise install --yes
+mise reshim
+PATH="$(brew --prefix rustup)/bin:$PATH"
+rustup show active-toolchain >/dev/null 2>&1 || rustup default stable
+if ! [ -x "$HOME/.cargo/bin/pay-respects" ]; then cargo install --locked pay-respects; fi

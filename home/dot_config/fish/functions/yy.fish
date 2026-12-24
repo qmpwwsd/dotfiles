@@ -1,0 +1,9 @@
+function yy --description 'Open yazi and cd to its last folder on exit'
+    set -l tmp (mktemp -t yazi-cwd.XXXXXX)
+    command yazi $argv --cwd-file="$tmp"
+    set -l cwd (command cat -- "$tmp")
+    if test -n "$cwd"; and test "$cwd" != "$PWD"; and test -d "$cwd"
+        builtin cd -- "$cwd"
+    end
+    command rm -f -- "$tmp"
+end

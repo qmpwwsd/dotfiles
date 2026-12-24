@@ -1,0 +1,27 @@
+#!/bin/bash
+# Installs what is listed. Never removes anything.
+# Runs again when a list changes:
+# core {{ include "../packages/Brewfile.core" | sha256sum }}
+{{ if .desktop -}}
+# desktop {{ include "../packages/Brewfile.desktop" | sha256sum }}
+{{ end -}}
+set -euo pipefail
+eval "$({{ .brew }}/bin/brew shellenv bash)"
+export HOMEBREW_NO_ENV_HINTS=1
+packages={{ joinPath .chezmoi.sourceDir ".." "packages" | quote }}
+
+# Tools from outside Homebrew's own catalogue have to be trusted by name.
+if brew trust --help >/dev/null 2>&1; then
+  sed -n 's/^ *brew "\(.*\/.*\/.*\)".*/\1/p' "$packages/Brewfile.core" | while read -r formula; do
+    brew tap "${formula%/*}"
+    brew trust --formula "$formula"
+  done
+fi
+
+# tealdeer replaces the old tldr: both have a `tldr` command. This only unlinks it.
+if brew list --formula tldr >/dev/null 2>&1; then brew unlink tldr; fi
+
+brew bundle install --no-upgrade --file="$packages/Brewfile.core"
+{{ if .desktop -}}
+brew bundle install --no-upgrade --file="$packages/Brewfile.desktop"
+{{ end -}}

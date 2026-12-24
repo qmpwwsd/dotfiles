@@ -1,0 +1,145 @@
+# Terminal tools for every machine, macOS and Linux. One line per tool.
+
+# Shell
+brew "fish"
+brew "fisher"
+brew "antidote"
+brew "starship"
+brew "atuin"
+brew "zoxide"
+brew "fzf"
+brew "navi"
+brew "direnv"
+brew "chezmoi"
+brew "mise"
+brew "just"
+brew "gum"
+
+# Files and search
+brew "eza"
+brew "bat"
+brew "fd"
+brew "ripgrep"
+brew "yazi"
+brew "ouch"
+brew "sevenzip"
+brew "gomi"
+brew "glow"
+brew "tealdeer"
+brew "dust"
+brew "duf"
+
+# Yazi previews
+brew "ffmpeg"
+brew "imagemagick-full", link: true
+brew "media-info"
+brew "exiftool"
+brew "poppler"
+brew "resvg"
+brew "miller"
+
+# Data
+brew "jq"
+brew "jless"
+brew "yq"
+brew "csvlens"
+brew "gawk"
+
+# Git
+brew "gh"
+brew "lazygit"
+brew "git-delta"
+brew "difftastic"
+brew "mergiraf"
+brew "serie"
+brew "worktrunk"
+brew "ast-grep"
+brew "gitleaks"
+brew "actionlint"
+brew "zizmor"
+
+# Terminal, system and logs
+brew "tmux"
+brew "btop"
+brew "procs"
+brew "fastfetch"
+brew "hyperfine"
+brew "lnav"
+brew "tailspin"
+brew "snitch"
+brew "wireshark"
+
+# Network and HTTP
+brew "curl"
+brew "wget"
+brew "openssh"
+brew "xh"
+brew "hurl"
+brew "oha"
+brew "posting"
+brew "cloudflared"
+brew "transmission-cli"
+brew "yt-dlp"
+brew "ddgr"
+brew "circumflex"
+brew "pop"
+
+# Containers and infrastructure
+brew "lazydocker"
+brew "dive"
+brew "trivy"
+brew "hcloud"
+brew "sofka"
+brew "hashicorp/tap/terraform"
+
+# Databases
+brew "libpq"
+brew "pgcli"
+brew "iredis"
+brew "kackerx/tap/sqlmux"
+
+# Secrets
+brew "age"
+brew "sops"
+brew "gnupg"
+
+# Languages
+brew "rustup"
+brew "uv"
+brew "pipx"
+brew "oven-sh/bun/bun"
+brew "bacon"
+brew "cargo-nextest"
+brew "delve"
+
+# Neovim, language servers and formatters
+brew "neovim"
+brew "tree-sitter-cli"
+brew "basedpyright"
+brew "bash-language-server"
+brew "gopls"
+brew "lua-language-server"
+brew "rust-analyzer"
+brew "tailwindcss-language-server"
+brew "vscode-langservers-extracted"
+brew "vtsls"
+brew "vue-language-server"
+brew "yaml-language-server"
+brew "gofumpt"
+brew "nixfmt"
+brew "prettierd"
+brew "ruff"
+brew "shfmt"
+brew "statix"
+brew "stylua"
+
+# Claude Code
+brew "rtk"
+brew "qmpwwsd/tap/nika"
+
+# Other
+brew "typioca"
+
+if OS.mac?
+  brew "xcodegen"
+end

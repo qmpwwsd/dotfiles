@@ -1,0 +1,9 @@
+#!/bin/sh
+# GitHub Copilot language server, installed by mise. mise makes no launcher for
+# it (the package's "bin" path points outside its folder), so start its native
+# program directly. Uses the newest installed version.
+root="$HOME/.local/share/mise/installs/npm-github-copilot-language-server"
+version=$(/bin/ls "$root" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+bin=$(/usr/bin/find "$root/$version/node_modules/.mise" -maxdepth 5 -type f -name copilot-language-server -path '*{{ .chezmoi.os }}-{{ ternary "x64" .chezmoi.arch (eq .chezmoi.arch "amd64") }}*' | head -1)
+[ -x "$bin" ] || { echo "copilot-language-server is not installed: run mise install" >&2; exit 127; }
+exec "$bin" "$@"

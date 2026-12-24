@@ -1,0 +1,22 @@
+#!/bin/bash
+# Debuggers for Neovim: debugpy (Python) and js-debug (JavaScript).
+set -euo pipefail
+eval "$({{ .brew }}/bin/brew shellenv bash)"
+tools="$HOME/.local/share/nvim-tools"
+mkdir -p "$tools"
+
+if [ ! -x "$tools/debugpy/bin/python" ]; then
+  uv venv --quiet "$tools/debugpy"
+  uv pip install --quiet --python "$tools/debugpy/bin/python" debugpy
+fi
+
+version=v1.151.0
+sum=e106f4b93e28240a6d02587709c9b243b866f0fa4a2db3fc44d6e7f69bef27d4
+if [ ! -f "$tools/js-debug/src/dapDebugServer.js" ]; then
+  download=$(mktemp -d)
+  curl -fsSL -o "$download/js-debug.tar.gz" \
+    "https://github.com/microsoft/vscode-js-debug/releases/download/$version/js-debug-dap-$version.tar.gz"
+  actual=$( (sha256sum "$download/js-debug.tar.gz" 2>/dev/null || shasum -a 256 "$download/js-debug.tar.gz") | cut -d' ' -f1)
+  [ "$actual" = "$sum" ] || { echo "js-debug: the download's checksum is wrong" >&2; exit 1; }
+  tar -xzf "$download/js-debug.tar.gz" -C "$tools"
+fi

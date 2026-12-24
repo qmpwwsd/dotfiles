@@ -1,0 +1,117 @@
+# True color support (matches Ghostty)
+set -g default-terminal "tmux-256color"
+# set -ag terminal-overrides ",xterm-256color:RGB"
+set -ag terminal-overrides ",xterm-ghostty:RGB"
+
+set-window-option -g mode-keys vi
+
+# Extended terminal features for Ghostty
+set -as terminal-features ',xterm-ghostty:clipboard:ccolour:cstyle:focus:title:RGB'
+
+# Claude Code: pass notifications/progress bar to Ghostty, and distinguish Shift+Enter from Enter
+set -g allow-passthrough on
+set -s extended-keys on
+set -as terminal-features 'xterm*:extkeys'
+
+# Enable mouse (scrolling, pane select, resize)
+set -g mouse on
+
+# Title/Session name
+set -g set-titles on
+set -g set-titles-string '#S:#W.#P'
+
+# Prefix
+set -g prefix C-Space
+unbind C-b
+bind-key C-Space send-prefix
+
+# Copy tmux selection to system clipboard
+set -g set-clipboard on
+bind -T copy-mode MouseDragEnd1Pane send-keys -X {{ if eq .chezmoi.os "darwin" }}copy-pipe-and-cancel "pbcopy"{{ else }}copy-selection-and-cancel{{ end }}
+bind -T copy-mode-vi MouseDragEnd1Pane send-keys -X {{ if eq .chezmoi.os "darwin" }}copy-pipe-and-cancel "pbcopy"{{ else }}copy-selection-and-cancel{{ end }}
+
+# Increase scrollback (matches your Ghostty 100k)
+set -g history-limit 100000
+
+# No delay on escape (critical for vim/Claude Code)
+set -sg escape-time 0
+
+# Start windows/panes at 1 (easier to reach)
+set -g base-index 1
+setw -g pane-base-index 1
+
+# Renumber windows when one is closed
+set -g renumber-windows on
+
+# Cap automatic window names to prevent status bar overflow
+setw -g automatic-rename-format '#{=20:pane_title}'
+
+# Unbind keys
+unbind Up     
+unbind Down   
+unbind Left   
+unbind Right  
+
+unbind C-Up   
+unbind C-Down 
+unbind C-Left 
+unbind C-Right
+
+unbind %
+unbind '"'
+
+unbind r
+bind r source-file "~/.config/tmux/tmux.conf"
+
+# Switch sessions (Tab cycles through, wraps around)
+bind Tab switch-client -n
+bind BTab switch-client -p
+
+# Keybinds
+bind b split-window -h 
+bind v split-window -v
+
+# Vim-like pane switching
+bind -r k select-pane -U 
+bind -r j select-pane -D 
+bind -r h select-pane -L 
+bind -r l select-pane -R 
+
+# Vim-like pane resizing  
+bind -r C-k resize-pane -U
+bind -r C-j resize-pane -D
+bind -r C-h resize-pane -L
+bind -r C-l resize-pane -R
+
+bind -r m resize-pane -Z
+
+bind-key -T copy-mode-vi 'v' send -X begin-selection # start selecting text with "v"
+bind-key -T copy-mode-vi 'y' send -X copy-selection # copy text with "y"
+bind-key -T copy-mode-vi C-v send-keys -X rectangle-toggle
+
+unbind -T copy-mode-vi MouseDragEnd1Pane # don't exit copy mode when dragging with mouse
+
+### Plugins
+set -g @plugin 'tmux-plugins/tpm'
+set -g @plugin 'tmux-plugins/tmux-resurrect' # persist tmux sessions after computer restart
+set -g @plugin 'tmux-plugins/tmux-continuum' # automatically saves sessions for you every 15 minutes
+set -g @plugin 'tmux-plugins/tmux-prefix-highlight'
+set -g @plugin 'tmux-plugins/tmux-yank'
+set -g @plugin 'christoomey/vim-tmux-navigator'
+set -g @plugin 'tmux-plugins/tmux-open'
+set -g @plugin 'tmux-plugins/tmux-prefix-highlight'
+# set -g @plugin 'tmux-plugins/tmux-sidebar'
+
+set -g @resurrect-capture-pane-contents 'on'
+set -g @continuum-restore 'on'
+
+source-file "~/.config/tmux/themes/tokyonight.tmux"
+
+run '~/.config/tmux/plugins/tpm/tpm'
+
+# Pane id on every pane border (owner request 2026-10-27): agent panes are addressed as %<id>
+set -g pane-border-status top
+set -g pane-border-format "#{?pane_active,#[reverse],}#{pane_title}#[default]"
+
+# Apps may not overwrite pane titles; titles are [%id] agent name (owner 2026-10-27)
+set -g allow-set-title off

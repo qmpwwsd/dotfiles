@@ -1,0 +1,19 @@
+-- Neovim entry point. Plugins: lua/plugins/<area>/*.lua (lazy.nvim specs).
+-- LSP server settings: after/lsp/<server>.lua. Servers and formatters come from Homebrew and mise.
+-- From Homebrew and a local Python environment.
+vim.g.vue_language_server_path = vim.g.vue_language_server_path
+  or "{{ .brew }}/opt/vue-language-server/libexec/lib/node_modules/@vue/language-server"
+vim.g.debugpy_python = vim.g.debugpy_python or vim.fn.expand("~/.local/share/nvim-tools/debugpy/bin/python")
+
+-- Tools from mise and ~/.local/bin, whichever shell started Neovim.
+for _, dir in ipairs({ "~/.local/bin", "~/.local/share/mise/shims" }) do
+  dir = vim.fn.expand(dir)
+  if not (":" .. vim.env.PATH .. ":"):find(":" .. dir .. ":", 1, true) then
+    vim.env.PATH = dir .. ":" .. vim.env.PATH
+  end
+end
+
+require("config.options")
+require("config.keymaps")
+require("config.autocmds")
+require("config.lazy")
