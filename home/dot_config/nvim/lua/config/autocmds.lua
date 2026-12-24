@@ -40,11 +40,12 @@ autocmd("BufReadPost", {
 
 autocmd({ "BufReadPre", "BufNewFile", "BufFilePost", "BufWritePre" }, {
   group = group,
-  desc = "No undo history or swap file for secrets",
+  desc = "No undo history, swap file or saved registers for secrets",
   callback = function(args)
     if require("config.secrets").is_secret(vim.api.nvim_buf_get_name(args.buf)) then
       vim.bo[args.buf].undofile = false
       vim.bo[args.buf].swapfile = false
+      vim.o.shadafile = "NONE" -- this session's yanks and history aren't saved
     end
   end,
 })
