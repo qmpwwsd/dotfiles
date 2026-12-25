@@ -4,6 +4,8 @@
 node = "25.8.1"
 go = "1.26.1"
 pnpm = "10.32.1"
+ruby = "4.0.10"
+"gem:kamal" = "2.13.0"
 "npm:@olrtg/emmet-language-server" = "2.8.1"
 "npm:knip" = "6.58.0"
 "npm:@github/copilot-language-server" = "1.583.0"
