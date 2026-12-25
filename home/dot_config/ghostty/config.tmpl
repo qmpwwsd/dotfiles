@@ -21,13 +21,15 @@ macos-option-as-alt = true
 # Window settings
 confirm-close-surface = false
 window-theme = system
-window-padding-x = 10
-window-padding-y = 10
+# Fill the window: a thin edge, leftover space shared, colors run to the border
+window-padding-x = 4
+window-padding-y = 2
+window-padding-color = extend
 window-theme = auto
 window-inherit-working-directory = true
 window-inherit-font-size = true
 window-decoration = true
-window-padding-balance = true
+window-padding-balance = equal
 # Session restore
 window-save-state = always
 # Smooth scrolling (reduces jerkiness with tmux)

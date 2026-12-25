@@ -13,26 +13,22 @@ set -g pane-active-border-style "fg=#7aa2f7"
 set -g status "on"
 set -g status-justify "left"
 
-set -g status-style "fg=#7aa2f7,bg=#16161e"
+# Status bar: rounded pills on the terminal's own background, so it blends
+# into the window edge. The Zellij bar (zellij/layouts) looks the same.
+set -g status-style "fg=#828bb8,bg=default"
 
-set -g status-left-length "100"
-set -g status-right-length "100"
-
+set -g status-left-length "50"
+set -g status-right-length "80"
 set -g status-left-style NONE
 set -g status-right-style NONE
 
-set -g status-left "#[fg=#15161e,bg=#7aa2f7,bold] #S #[fg=#7aa2f7,bg=#16161e,nobold,nounderscore,noitalics] "
-set -g status-right "#[fg=#16161e,bg=#16161e,nobold,nounderscore,noitalics] #[fg=#7aa2f7,bg=#16161e] #{prefix_highlight} #[fg=#3b4261,bg=#16161e,nobold,nounderscore,noitalics] #[fg=#7aa2f7,bg=#3b4261] %Y-%m-%d | %I:%M %p #[fg=#7aa2f7,bg=#3b4261,nobold,nounderscore,noitalics] #[fg=#15161e,bg=#7aa2f7,bold] #h "
-if-shell '[ "$(tmux show-option -gqv "clock-mode-style")" == "24" ]' {
-  set -g status-right "#[fg=#16161e,bg=#16161e,nobold,nounderscore,noitalics] #[fg=#7aa2f7,bg=#16161e] #{prefix_highlight} #[fg=#3b4261,bg=#16161e,nobold,nounderscore,noitalics] #[fg=#7aa2f7,bg=#3b4261] %Y-%m-%d | %H:%M #[fg=#7aa2f7,bg=#3b4261,nobold,nounderscore,noitalics] #[fg=#15161e,bg=#7aa2f7,bold] #h "
-}
+set -g status-left "#[fg=#7aa2f7]#[fg=#15161e,bg=#7aa2f7,bold] #S#[fg=#7aa2f7,bg=default,nobold] "
+set -g status-right "#{?client_prefix,#[fg=#e0af68]#[fg=#15161e]#[bg=#e0af68]#[bold]prefix#[fg=#e0af68]#[bg=default]#[nobold] ,}#{?pane_in_mode,#[fg=#9ece6a]#[fg=#15161e]#[bg=#9ece6a]#[bold]copy#[fg=#9ece6a]#[bg=default]#[nobold] ,} #[fg=#828bb8]%a %d %b  #[fg=#3b4261]#[fg=#7aa2f7,bg=#3b4261] #[fg=#c0caf5]%H:%M#[fg=#3b4261,bg=default]"
 
-setw -g window-status-activity-style "underscore,fg=#a9b1d6,bg=#16161e"
+# A window that only has the computer's name shows its folder instead
+setw -g window-status-activity-style "fg=#c0caf5,bg=default"
+setw -g window-status-bell-style "fg=#c0caf5,bg=default"
 setw -g window-status-separator ""
-setw -g window-status-style "NONE,fg=#a9b1d6,bg=#16161e"
-setw -g window-status-format "#[fg=#16161e,bg=#16161e,nobold,nounderscore,noitalics] #[default]#I :: #W #F #[fg=#16161e,bg=#16161e,nobold,nounderscore,noitalics] "
-setw -g window-status-current-format "#[fg=#16161e,bg=#3b4261,nobold,nounderscore,noitalics] #[fg=#7aa2f7,bg=#3b4261,bold]#I :: #W #F #[fg=#3b4261,bg=#16161e,nobold,nounderscore,noitalics] "
-
-# tmux-plugins/tmux-prefix-highlight support
-set -g @prefix_highlight_output_prefix "#[fg=#16161e]#[bg=#e0af68] "
-set -g @prefix_highlight_output_suffix " "
+setw -g window-status-style "NONE,fg=#828bb8,bg=default"
+setw -g window-status-format "  #I #{?#{||:#{==:#W,#H},#{==:#W,#h}},#{b:pane_current_path},#W}#{?window_bell_flag, #[fg=#f7768e]●,}#{?window_zoomed_flag, #[fg=#e0af68],}  "
+setw -g window-status-current-format " #[fg=#3b4261]#[fg=#7aa2f7,bg=#3b4261,bold]#I #[fg=#c0caf5]#{?#{||:#{==:#W,#H},#{==:#W,#h}},#{b:pane_current_path},#W}#{?window_bell_flag, #[fg=#f7768e]●,}#{?window_zoomed_flag, #[fg=#e0af68],}#[fg=#3b4261,bg=default,nobold] "

@@ -3,43 +3,45 @@
 {{- if and $link (eq $link.type "symlink") -}}
 {{-   $zone = output "readlink" "/etc/localtime" | trim | replaceAllRegex "^.*zoneinfo/" "" -}}
 {{- end -}}
-// The tmux status bar: session, tabs, prefix mark, date and host.
+// The tmux status bar (tmux/themes): session, tabs, prefix mark, date and time.
 layout {
     default_tab_template {
         children
         pane size=1 borderless=true {
             plugin location="file:~/.config/zellij/plugins/zjstatus.wasm" {
                 color_dark   "#15161e"
-                color_bar    "#16161e"
                 color_blue   "#7aa2f7"
                 color_grey   "#3b4261"
-                color_text   "#a9b1d6"
+                color_dim    "#828bb8"
+                color_text   "#c0caf5"
                 color_yellow "#e0af68"
+                color_green  "#9ece6a"
 
-                format_left  "#[fg=$dark,bg=$blue,bold] {session} #[bg=$bar] {tabs}"
-                format_right "{mode}#[bg=$bar] {datetime}{command_host}"
-                format_space "#[bg=$bar]"
+                format_left  "#[fg=$blue]#[fg=$dark,bg=$blue,bold] {session}#[fg=$blue] {tabs}"
+                format_right "{mode}{datetime}{command_clock}"
+                format_space ""
 
-                mode_normal        "#[bg=$bar] "
-                mode_tmux          "#[fg=$bar,bg=$yellow] ^Space "
-                mode_resize        "#[fg=$bar,bg=$yellow] Resize "
-                mode_scroll        "#[fg=$bar,bg=$yellow] Copy "
-                mode_search        "#[fg=$bar,bg=$yellow] Search "
-                mode_enter_search  "#[fg=$bar,bg=$yellow] Search "
-                mode_rename_tab    "#[fg=$bar,bg=$yellow] Rename "
+                mode_normal         " "
+                mode_tmux           "#[fg=$yellow]#[fg=$dark,bg=$yellow,bold]prefix#[fg=$yellow] "
+                mode_resize         "#[fg=$yellow]#[fg=$dark,bg=$yellow,bold]resize#[fg=$yellow] "
+                mode_rename_tab     "#[fg=$yellow]#[fg=$dark,bg=$yellow,bold]rename#[fg=$yellow] "
+                mode_rename_session "#[fg=$yellow]#[fg=$dark,bg=$yellow,bold]rename#[fg=$yellow] "
+                mode_scroll         "#[fg=$green]#[fg=$dark,bg=$green,bold]copy#[fg=$green] "
+                mode_search         "#[fg=$green]#[fg=$dark,bg=$green,bold]search#[fg=$green] "
+                mode_enter_search   "#[fg=$green]#[fg=$dark,bg=$green,bold]search#[fg=$green] "
 
-                tab_normal              "#[fg=$text,bg=$bar] {index} :: {name} "
-                tab_active              "#[fg=$blue,bg=$grey,bold] {index} :: {name} "
-                tab_active_fullscreen   "#[fg=$blue,bg=$grey,bold] {index} :: {name} Z "
+                tab_normal            "#[fg=$dim]  {index} {name}  "
+                tab_active            " #[fg=$grey]#[fg=$blue,bg=$grey,bold]{index} #[fg=$text,bg=$grey,bold]{name}#[fg=$grey] "
+                tab_active_fullscreen " #[fg=$grey]#[fg=$blue,bg=$grey,bold]{index} #[fg=$text,bg=$grey,bold]{name} #[fg=$yellow,bg=$grey]#[fg=$grey] "
 
-                datetime          "#[fg=$blue,bg=$grey] {format} "
-                datetime_format   "%Y-%m-%d | %I:%M %p"
-                datetime_timezone "{{ $zone }}"
+                datetime             "#[fg=$dim] {format}  "
+                datetime_format      "%a %d %b"
+                datetime_timezone    "{{ $zone }}"
 
-                command_host_command    "hostname -s"
-                command_host_format     "#[fg=$dark,bg=$blue,bold] {stdout} "
-                command_host_interval   "0"
-                command_host_rendermode "static"
+                command_clock_command    "date +%H:%M"
+                command_clock_format     "#[fg=$grey]#[fg=$blue,bg=$grey] #[fg=$text,bg=$grey]{stdout}#[fg=$grey]"
+                command_clock_interval   "5"
+                command_clock_rendermode "static"
             }
         }
     }
