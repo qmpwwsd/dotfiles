@@ -29,6 +29,7 @@ set -g status-right "#{?client_prefix,#[fg=#e0af68]#[fg=#15161e]#[bg=#e0af68]
 setw -g window-status-activity-style "fg=#c0caf5,bg=default"
 setw -g window-status-bell-style "fg=#c0caf5,bg=default"
 setw -g window-status-separator ""
+setw -g window-status-current-style "none" # tmux underlines the active one by default
 setw -g window-status-style "NONE,fg=#828bb8,bg=default"
 setw -g window-status-format "  #I #{?#{||:#{==:#W,#H},#{==:#W,#h}},#{b:pane_current_path},#W}#{?window_bell_flag, #[fg=#f7768e]●,}#{?window_zoomed_flag, #[fg=#e0af68],}  "
 setw -g window-status-current-format " #[fg=#3b4261]#[fg=#7aa2f7,bg=#3b4261,bold]#I #[fg=#c0caf5]#{?#{||:#{==:#W,#H},#{==:#W,#h}},#{b:pane_current_path},#W}#{?window_bell_flag, #[fg=#f7768e]●,}#{?window_zoomed_flag, #[fg=#e0af68],}#[fg=#3b4261,bg=default,nobold] "
