@@ -43,7 +43,7 @@ left=$(chezmoi status)
 
 step "tools start in both shells"
 brew=/home/linuxbrew/.linuxbrew/bin
-check='node --version && go version && pnpm --version && nvim --version | head -1 && yazi --version && tmux -V && starship --version | head -1'
+check='node --version && go version && pnpm --version && nvim --version | head -1 && yazi --version && tmux -V && zellij --version && starship --version | head -1'
 "$brew/fish" -l -i -c "$check"
 zsh -l -i -c "$check"
 [ "$(zsh -l -c 'node --version')" = v25.8.1 ]
@@ -53,4 +53,5 @@ out=$("$brew/nvim" --headless '+lua vim.cmd("messages")' +qa 2>&1)
 [ -z "$out" ] || { echo "nvim prints at start: $out"; exit 1; }
 "$brew/tmux" -L test -f "$HOME/.config/tmux/tmux.conf" new-session -d
 "$brew/tmux" -L test kill-server
+"$brew/zellij" setup --check | grep 'CONFIG FILE.*Well defined' >/dev/null
 echo "container: all checks passed"

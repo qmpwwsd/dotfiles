@@ -37,7 +37,7 @@ The repo is in `~/dotfiles`. Run these there:
 | `just drift` | Shows differences and missing tools |
 | `just test` | Runs the quick checks |
 
-Some files differ per system (`.zshrc`, `.zprofile`, `.gitconfig` and the main fish, tmux, Ghostty, Yazi and Neovim
+Some files differ per system (`.zshrc`, `.zprofile`, `.gitconfig` and the main fish, tmux, Zellij, Ghostty, Yazi and Neovim
 files). `just save` can't copy those: change them with `just edit`. Add a new file with `chezmoi add <file>`.
 
 - **Add a tool:** one line in `packages/Brewfile.core`.
@@ -55,6 +55,8 @@ files). `just save` can't copy those: change them with `just edit`. Add a new fi
 
 - **Shells:** fish and zsh with the same prompt and tools. `to-zsh` and `to-fish` switch one terminal;
   `default-shell fish` or `default-shell zsh` switches for good.
+- **Terminal:** Ghostty's first window opens Zellij. tmux is still there, with the same keys and colors. The first time,
+  Zellij asks to allow two plugins: click the bar and press `y`; press `Ctrl+h` and then `y`.
 - **Languages:** mise installs Node, Go and pnpm; rustup installs Rust; uv handles Python.
 
 ## Not installed by setup

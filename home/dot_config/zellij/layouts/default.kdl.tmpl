@@ -1,0 +1,46 @@
+{{- $zone := "UTC" -}}
+{{- $link := lstat "/etc/localtime" -}}
+{{- if and $link (eq $link.type "symlink") -}}
+{{-   $zone = output "readlink" "/etc/localtime" | trim | replaceAllRegex "^.*zoneinfo/" "" -}}
+{{- end -}}
+// The tmux status bar: session, tabs, prefix mark, date and host.
+layout {
+    default_tab_template {
+        children
+        pane size=1 borderless=true {
+            plugin location="file:~/.config/zellij/plugins/zjstatus.wasm" {
+                color_dark   "#15161e"
+                color_bar    "#16161e"
+                color_blue   "#7aa2f7"
+                color_grey   "#3b4261"
+                color_text   "#a9b1d6"
+                color_yellow "#e0af68"
+
+                format_left  "#[fg=$dark,bg=$blue,bold] {session} #[bg=$bar] {tabs}"
+                format_right "{mode}#[bg=$bar] {datetime}{command_host}"
+                format_space "#[bg=$bar]"
+
+                mode_normal        "#[bg=$bar] "
+                mode_tmux          "#[fg=$bar,bg=$yellow] ^Space "
+                mode_resize        "#[fg=$bar,bg=$yellow] Resize "
+                mode_scroll        "#[fg=$bar,bg=$yellow] Copy "
+                mode_search        "#[fg=$bar,bg=$yellow] Search "
+                mode_enter_search  "#[fg=$bar,bg=$yellow] Search "
+                mode_rename_tab    "#[fg=$bar,bg=$yellow] Rename "
+
+                tab_normal              "#[fg=$text,bg=$bar] {index} :: {name} "
+                tab_active              "#[fg=$blue,bg=$grey,bold] {index} :: {name} "
+                tab_active_fullscreen   "#[fg=$blue,bg=$grey,bold] {index} :: {name} Z "
+
+                datetime          "#[fg=$blue,bg=$grey] {format} "
+                datetime_format   "%Y-%m-%d | %I:%M %p"
+                datetime_timezone "{{ $zone }}"
+
+                command_host_command    "hostname -s"
+                command_host_format     "#[fg=$dark,bg=$blue,bold] {stdout} "
+                command_host_interval   "0"
+                command_host_rendermode "static"
+            }
+        }
+    }
+}

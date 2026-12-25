@@ -60,6 +60,7 @@ brew "act"
 brew "zizmor"
 
 # Terminal, system and logs
+brew "zellij"
 brew "tmux"
 brew "btop"
 brew "procs"

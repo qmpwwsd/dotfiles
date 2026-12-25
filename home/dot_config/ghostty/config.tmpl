@@ -50,6 +50,9 @@ window-save-state = always
 link-url = true
 link-previews = true
 
+# The first window opens Zellij. New tabs and splits open a plain shell.
+initial-command = {{ .chezmoi.homeDir }}/.local/bin/zellij-start
+
 # Shell integration: detect works for fish and zsh
 shell-integration = detect
 

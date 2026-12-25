@@ -1,0 +1,7 @@
+#!/bin/sh
+# Opens the Zellij session "main"; a plain shell when it ends or can't start.
+shell=${SHELL:-/bin/sh}
+if [ -z "$ZELLIJ$TMUX" ]; then
+  "$shell" -l -c 'zellij attach --create main'
+fi
+exec "$shell" -l

@@ -12,7 +12,7 @@ map("i", "jj", "<Esc>", { desc = "Exit insert mode" })
 map("n", "<C-a>", "gg<S-v>G", { desc = "Select all" })
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
--- Windows (<C-h/j/k/l> also crosses tmux panes, see vim-tmux-navigator)
+-- Windows (<C-h/j/k/l> also crosses Zellij and tmux panes, see plugins/editor/utils.lua)
 map("n", "<C-w><left>", "<C-w><", { desc = "Narrower window" })
 map("n", "<C-w><right>", "<C-w>>", { desc = "Wider window" })
 map("n", "<C-w><up>", "<C-w>+", { desc = "Taller window" })

@@ -1,0 +1,132 @@
+// Zellij with the keys and look of dot_config/tmux. Prefix: Ctrl+Space.
+// Only the prefix and Ctrl+h/j/k/l are taken; every other key reaches the app.
+
+theme "tokyonight-tmux"
+default_layout "default"
+pane_frames true
+pane_frame_style "titles"
+
+mouse_mode true
+scroll_buffer_size 100000
+copy_on_select true
+{{- if eq .chezmoi.os "darwin" }}
+copy_command "pbcopy"
+{{- end }}
+scrollback_editor "nvim"
+
+// Sessions survive a restart (tmux: resurrect and continuum)
+session_serialization true
+serialize_pane_viewport true
+scrollback_lines_to_serialize 10000
+
+show_startup_tips false
+show_release_notes false
+show_setup_screen false
+
+keybinds clear-defaults=true {
+    normal {
+        bind "Ctrl Space" { SwitchToMode "Tmux"; }
+        // These cross Neovim splits and Zellij panes
+{{- range $key, $way := dict "h" "left" "j" "down" "k" "up" "l" "right" }}
+        bind "Ctrl {{ $key }}" {
+            MessagePlugin "file:~/.config/zellij/plugins/vim-zellij-navigator.wasm" {
+                name "move_focus"
+                payload "{{ $way }}"
+            }
+        }
+{{- end }}
+    }
+    // After the prefix
+    tmux {
+        bind "Ctrl Space" { Write 0; SwitchToMode "Normal"; }
+        bind "Esc" "Enter" "Ctrl c" { SwitchToMode "Normal"; }
+
+        bind "b" { NewPane "Right"; SwitchToMode "Normal"; }
+        bind "v" { NewPane "Down"; SwitchToMode "Normal"; }
+        bind "x" { CloseFocus; SwitchToMode "Normal"; }
+        bind "m" "z" { ToggleFocusFullscreen; SwitchToMode "Normal"; }
+        bind "h" { MoveFocus "Left"; SwitchToMode "Normal"; }
+        bind "j" { MoveFocus "Down"; SwitchToMode "Normal"; }
+        bind "k" { MoveFocus "Up"; SwitchToMode "Normal"; }
+        bind "l" { MoveFocus "Right"; SwitchToMode "Normal"; }
+        bind "o" { FocusNextPane; SwitchToMode "Normal"; }
+        bind ";" { FocusLastPane; SwitchToMode "Normal"; }
+        bind "Space" { NextSwapLayout; SwitchToMode "Normal"; }
+        bind "!" { BreakPane; SwitchToMode "Normal"; }
+        bind "f" { ToggleFloatingPanes; SwitchToMode "Normal"; }
+
+        // Resize, then keep pressing h/j/k/l; any other key below ends it
+        bind "Ctrl h" { Resize "Increase Left"; SwitchToMode "Resize"; }
+        bind "Ctrl j" { Resize "Increase Down"; SwitchToMode "Resize"; }
+        bind "Ctrl k" { Resize "Increase Up"; SwitchToMode "Resize"; }
+        bind "Ctrl l" { Resize "Increase Right"; SwitchToMode "Resize"; }
+
+        bind "c" { NewTab; SwitchToMode "Normal"; }
+        bind "n" { GoToNextTab; SwitchToMode "Normal"; }
+        bind "p" { GoToPreviousTab; SwitchToMode "Normal"; }
+        bind "&" { CloseTab; SwitchToMode "Normal"; }
+        bind "," { SwitchToMode "RenameTab"; TabNameInput 0; }
+{{- range $n := list 1 2 3 4 5 6 7 8 9 }}
+        bind "{{ $n }}" { GoToTab {{ $n }}; SwitchToMode "Normal"; }
+{{- end }}
+
+        bind "Tab" { GoToNextSession; SwitchToMode "Normal"; }
+        bind "Shift Tab" { GoToPreviousSession; SwitchToMode "Normal"; }
+        bind "$" { SwitchToMode "RenameSession"; SessionNameInput 0; }
+        bind "d" { Detach; }
+        bind "s" "w" {
+            LaunchOrFocusPlugin "session-manager" {
+                floating true
+                move_to_focused_tab true
+            }
+            SwitchToMode "Normal"
+        }
+
+        bind "[" { SwitchToMode "Scroll"; }
+        bind "/" { SwitchToMode "EnterSearch"; SearchInput 0; }
+    }
+    resize {
+        bind "h" "Ctrl h" { Resize "Increase Left"; }
+        bind "j" "Ctrl j" { Resize "Increase Down"; }
+        bind "k" "Ctrl k" { Resize "Increase Up"; }
+        bind "l" "Ctrl l" { Resize "Increase Right"; }
+        bind "Esc" "Enter" "q" "Ctrl c" { SwitchToMode "Normal"; }
+        bind "Ctrl Space" { SwitchToMode "Tmux"; }
+    }
+    // Copy mode. v opens the text in Neovim, where v, Ctrl+v and y work.
+    scroll {
+        bind "v" "Ctrl v" { EditScrollback; SwitchToMode "Normal"; }
+        bind "/" "?" { SwitchToMode "EnterSearch"; SearchInput 0; }
+    }
+    search {
+        bind "/" { SwitchToMode "EnterSearch"; SearchInput 0; }
+        bind "n" { Search "up"; }
+        bind "N" { Search "down"; }
+    }
+    // Zellij leaves copy mode at the bottom; naming the mode again keeps it
+{{- range $mode, $name := dict "scroll" "Scroll" "search" "Search" }}
+    {{ $mode }} {
+        bind "j" "Down" { ScrollDown; SwitchToMode "{{ $name }}"; }
+        bind "k" "Up" { ScrollUp; }
+        bind "Ctrl d" { HalfPageScrollDown; SwitchToMode "{{ $name }}"; }
+        bind "Ctrl u" { HalfPageScrollUp; }
+        bind "Ctrl f" "PageDown" { PageScrollDown; SwitchToMode "{{ $name }}"; }
+        bind "Ctrl b" "PageUp" { PageScrollUp; }
+        bind "g" { ScrollToTop; }
+        bind "G" { ScrollToBottom; SwitchToMode "{{ $name }}"; }
+        bind "q" "Esc" "Enter" "Ctrl c" { ScrollToBottom; SwitchToMode "Normal"; }
+    }
+{{- end }}
+    entersearch {
+        bind "Enter" { SwitchToMode "Search"; Search "up"; } // newest match first
+        bind "Esc" "Ctrl c" { SwitchToMode "Scroll"; }
+    }
+    renametab {
+        bind "Enter" { SwitchToMode "Normal"; }
+        bind "Esc" "Ctrl c" { UndoRenameTab; SwitchToMode "Normal"; }
+    }
+    renamesession {
+        bind "Enter" { SwitchToMode "Normal"; }
+        bind "Esc" "Ctrl c" { UndoRenameSession; SwitchToMode "Normal"; }
+    }
+}

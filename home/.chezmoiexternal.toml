@@ -2,3 +2,13 @@
 type = "git-repo"
 url = "https://github.com/tmux-plugins/tpm"
 clone.args = ["--depth", "1"]
+
+[".config/zellij/plugins/zjstatus.wasm"]
+type = "file"
+url = "https://github.com/dj95/zjstatus/releases/download/v0.25.0/zjstatus.wasm"
+checksum.sha256 = "282ceab219e56e1908c9fac33907241fe6c3e1ef7d85faab3e5f438cef87b8fe"
+
+[".config/zellij/plugins/vim-zellij-navigator.wasm"]
+type = "file"
+url = "https://github.com/hiasr/vim-zellij-navigator/releases/download/0.3.0/vim-zellij-navigator.wasm"
+checksum.sha256 = "77e5a2f62f7c1a698caf2574493d5d75587e0fd877cfba34c48caf731c24c58d"
